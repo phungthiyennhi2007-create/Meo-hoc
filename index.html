@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meo</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: một cột; trang chủ là con phố nhiều màu, mỗi địa điểm có tình huống và các trò luyện; chat chiếm trọn màn hình */
+:root{color-scheme:light;--bg:#f2f5ff;--card:#fff;--ink:#222452;--muted:#5d6089;--line:#dcdff5;--main:#5b45e0;--on-main:#fff;--good:#11734f;--good-bg:#dcf6ea;--warn-bg:#ffeadf;
+--c1:#ffd7a8;--c2:#ffc4d6;--c3:#bfeadb;--c4:#c3e0ff;--c5:#e0d1ff;--c6:#fff0a6;--tile-ink:#222452;--display:"Baloo 2",system-ui,sans-serif;--body:"Be Vietnam Pro",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#15152b;--card:#212242;--ink:#eeefff;--muted:#aeb1da;--line:#383a69;--main:#a899ff;--on-main:#17123a;--good:#7fe0b6;--good-bg:#143b30;--warn-bg:#48291f;--c1:#6b4520;--c2:#6b2b43;--c3:#1d5444;--c4:#234a73;--c5:#443277;--c6:#5c5012;--tile-ink:#fff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#15152b;--card:#212242;--ink:#eeefff;--muted:#aeb1da;--line:#383a69;--main:#a899ff;--on-main:#17123a;--good:#7fe0b6;--good-bg:#143b30;--warn-bg:#48291f;--c1:#6b4520;--c2:#6b2b43;--c3:#1d5444;--c4:#234a73;--c5:#443277;--c6:#5c5012;--tile-ink:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:27px}h2{font-size:21px;margin:22px 0 10px}h3{font-size:17px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:8px 14px;font-weight:500;box-shadow:0 3px 0 var(--line);transition:transform .12s}
+button:hover:not(:disabled){transform:translateY(-2px)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+.primary,[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:var(--on-main);font-weight:700}
+.small{padding:4px 11px;font-size:13px;border-radius:99px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top{justify-content:space-between}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px}
+.muted{color:var(--muted);font-size:13px}
+input,select{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:9px 12px;min-width:0}
+.logo{font:800 26px var(--display);color:var(--main)}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:3px 11px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.hero{display:flex;gap:12px;align-items:center;margin:14px 0}
+.speech{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;position:relative}
+.speech::before{content:"";position:absolute;left:-8px;top:50%;width:14px;height:14px;background:var(--card);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.cat{width:104px;flex:none;border:0;background:none;box-shadow:none;padding:0;animation:bob 2.6s ease-in-out infinite}
+.cat svg{display:block;width:100%}
+.cat .eye{transform-origin:center;transform-box:fill-box;animation:blink 4s infinite}
+.cat .tail{transform-origin:78px 96px;animation:wag 1.6s ease-in-out infinite alternate}
+@keyframes bob{50%{translate:0 -7px}}
+@keyframes blink{0%,92%,100%{scale:1 1}96%{scale:1 .1}}
+@keyframes wag{from{rotate:-9deg}to{rotate:14deg}}
+@keyframes pop{from{opacity:.2;scale:.9}}
+@keyframes shake{25%{translate:-6px}75%{translate:6px}}
+@keyframes fall{to{translate:0 105vh;rotate:540deg}}
+.confetti{position:fixed;top:-14px;width:9px;height:14px;pointer-events:none;animation:fall 2s linear forwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.tile{text-align:left;padding:14px;border:0;border-radius:24px;display:flex;flex-direction:column;gap:2px;color:var(--tile-ink);box-shadow:0 5px 0 rgba(30,20,90,.16)}
+.tile .ic{font-size:36px;line-height:1.2}
+.tile b{font:600 17px var(--display);line-height:1.2}
+.tile span:last-child{font-size:12.5px}
+.banner{background:var(--c6);color:var(--tile-ink);border-radius:24px;padding:14px 16px;justify-content:space-between;margin:14px 0}
+.banner button{color:var(--ink)}
+.pick{display:flex;flex-direction:column;gap:8px}
+.pick>button{text-align:left}
+.stage{border-radius:24px;padding:16px;color:var(--tile-ink);display:flex;gap:12px;align-items:center;margin-top:12px}
+.stage .ic{font-size:48px}
+.chat{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:760px;margin:0 auto;padding:10px 12px;gap:8px}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px;min-height:110px}
+.msg{max-width:86%;padding:10px 14px;border-radius:20px;overflow-wrap:anywhere;animation:pop .25s}
+.msg>div:first-child{font-size:17px}
+.ai{background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.me{background:var(--main);color:var(--on-main);border-bottom-right-radius:6px;align-self:flex-end}
+.fb{align-self:flex-end;max-width:86%;border-radius:16px;padding:8px 12px;font-size:13px;background:var(--good-bg);animation:pop .25s}
+.fix,.err{background:var(--warn-bg)}
+.err{border-radius:14px;padding:9px 12px;font-size:13px}
+.note{align-self:center;text-align:center;font-size:13px;color:var(--muted)}
+.mission{padding:8px 12px;border-radius:16px;font-size:13px;max-height:26vh;overflow-y:auto;flex:none}
+.mission ul{list-style:none;margin:4px 0 0;padding:0}
+.mission li.done{color:var(--good);font-weight:700}
+summary{cursor:pointer;font-weight:700}
+.sugs{display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;flex:none}
+.sugs button{text-align:left;font-size:14px}
+.composer{display:flex;gap:6px}
+.composer input{flex:1}
+.flash{width:100%;min-height:190px;font:600 24px var(--display);background:var(--c5);color:var(--tile-ink);border:0;animation:pop .25s}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.two button{min-height:56px;overflow-wrap:anywhere}
+.right{background:var(--good-bg);border-color:var(--good);color:var(--ink)}
+.wrong{background:var(--warn-bg);animation:shake .3s}
+.answer{min-height:62px;border:2px dashed var(--line);border-radius:18px;padding:10px;margin:10px 0}
+.center{text-align:center;justify-content:center}
+.big{font-size:42px;color:#e09a00}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const LANGS={en:["Tiếng Anh","English","en-US"],ja:["Tiếng Nhật","Japanese","ja-JP"],ko:["Tiếng Hàn","Korean","ko-KR"],zh:["Tiếng Trung","Mandarin Chinese (simplified)","zh-CN"],fr:["Tiếng Pháp","French","fr-FR"]};
+const LEVELS={a:["Mới bắt đầu","A1: very short everyday sentences, the most common words"],b:["Giao tiếp được","A2-B1: natural everyday sentences"],c:["Khá tự tin","B2-C1: natural speed, common idioms and phrasal verbs welcome"]};
+// id, icon, tên, bạn diễn, vai, các tình huống
+const PLACES=[
+["cafe","☕","Quán cà phê","Mia","a barista",["Gọi món yêu thích","Quán hết món bạn muốn","Được làm nhầm đồ uống","Tám chuyện với barista","Hỏi wifi và chỗ ngồi","Quên mang ví"]],
+["market","🛍️","Mua sắm","Leo","a shop assistant",["Tìm cỡ và màu","Trả giá ở chợ","Đổi trả hàng lỗi","Chọn quà cho bạn thân","Thanh toán bị trục trặc"]],
+["doctor","🩺","Phòng khám","Dr. Kim","a doctor",["Bị cảm, đau họng","Đau bụng sau chuyến đi","Mua thuốc ở hiệu thuốc","Đặt lịch tái khám","Bị trẹo chân"]],
+["airport","✈️","Sân bay","Sam","airport staff",["Làm thủ tục bay","Chuyến bay bị hoãn","Hành lý quá cân","Qua cửa nhập cảnh","Thất lạc vali"]],
+["hotel","🏨","Khách sạn","Ana","a hotel receptionist",["Nhận phòng","Điều hoà bị hỏng","Xin trả phòng muộn","Hỏi chỗ ăn ngon","Đặt nhầm loại phòng"]],
+["road","🗺️","Đường phố","Ben","a friendly local",["Hỏi đường","Đi nhầm xe buýt","Gọi taxi","Hỏi chỗ tham quan","Điện thoại hết pin"]],
+["job","💼","Công sở","Morgan","a colleague, manager or interviewer, whichever fits",["Phỏng vấn xin việc","Ngày đầu đi làm","Họp nhóm","Xin nghỉ phép","Trò chuyện giờ ăn trưa"]],
+["friend","🎈","Tiệc bạn bè","Yuki","a new friend",["Làm quen","Nói về phim và nhạc","Rủ đi chơi cuối tuần","An ủi bạn đang buồn","Kể về quê hương"]],
+["class","🎓","Trường học","Mr. Park","a teacher or classmate, whichever fits",["Xin giải thích lại bài","Xin gia hạn nộp bài","Làm bài nhóm","Thuyết trình ngắn","Hỏi mượn vở"]],
+["home","🏠","Nhà trọ","Nora","a landlady or roommate, whichever fits",["Đi xem phòng","Báo vòi nước bị rò","Chia việc nhà","Làm quen hàng xóm","Nhận bưu kiện"]]
+].map((a,i)=>({id:a[0],icon:a[1],name:a[2],who:a[3],role:a[4],subs:a[5],color:"var(--c"+(i%6+1)+")"}));
+
+const today=(d=new Date())=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return today(d)};
+let data={lang:"en",level:"a",xp:0,streak:0,last:"",best:{},book:[]};
+try{Object.assign(data,JSON.parse(localStorage.getItem("phonoi")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("phonoi",JSON.stringify(data))}catch(e){}};
+function gain(n){if(data.last!==today()){data.streak=data.last===yesterday()?data.streak+1:1;data.last=today()}data.xp+=n;save()}
+
+let dict=null,ses=null,ctl=null,view=0,sink=null,micBtn=null,listening=false;
+const packs={};
+const app=document.getElementById("app");
+function el(tag,props={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k.startsWith("on"))n[k]=v;else if(k==="class")n.className=v;else n.setAttribute(k,v)}n.append(...kids.filter(k=>k!==null&&k!==false&&k!==undefined));return n}
+const btn=(label,fn,cls="")=>el("button",{type:"button",class:cls,onclick:fn},label);
+const str=v=>typeof v==="string"?v.trim():"";
+const arr=v=>Array.isArray(v)?v:[];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const CHEERS=["Meo đây! Hôm nay mình đi đâu nói chuyện nào?","Nói sai cũng được, Meo không cười đâu.","Mỗi ngày vài câu thôi là giỏi lắm rồi!","Bí quá thì gõ tiếng Việt, Meo chỉ cho.","Thử một trò chơi trước cho nóng máy nhé?"];
+function cat(onclick){
+ const b=el("button",{type:"button",class:"cat","aria-label":"Mèo Meo"});if(onclick)b.onclick=onclick;
+ b.innerHTML='<svg viewBox="0 0 120 120"><path class="tail" d="M78 96q30 6 27-26" stroke="#f59b42" stroke-width="11" fill="none" stroke-linecap="round"/><ellipse cx="57" cy="92" rx="30" ry="24" fill="#f59b42"/><ellipse cx="57" cy="98" rx="17" ry="16" fill="#fff3e0"/><path d="M20 46L22 8l28 18zM94 46L92 8 64 26z" fill="#f59b42"/><path d="M27 31l1-14 12 8zM87 31l-1-14-12 8z" fill="#ff9fb4"/><ellipse cx="57" cy="50" rx="40" ry="33" fill="#f59b42"/><path d="M50 18l3 12M62 18l-3 12M57 17v15" stroke="#c96a1c" stroke-width="3" stroke-linecap="round"/><ellipse class="eye" cx="41" cy="49" rx="5.5" ry="7.5" fill="#2b2140"/><ellipse class="eye" cx="73" cy="49" rx="5.5" ry="7.5" fill="#2b2140"/><circle cx="43" cy="46" r="2" fill="#fff"/><circle cx="75" cy="46" r="2" fill="#fff"/><path d="M53 59h8l-4 5z" fill="#d9486a"/><path d="M57 64q-5 8-11 2M57 64q5 8 11 2" stroke="#2b2140" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M30 60L10 56M30 66l-19 4M84 60l20-4M84 66l19 4" stroke="#c96a1c" stroke-width="2" stroke-linecap="round"/><ellipse cx="45" cy="113" rx="10" ry="6" fill="#fff3e0"/><ellipse cx="70" cy="113" rx="10" ry="6" fill="#fff3e0"/></svg>';
+ return b;
+}
+function hero(text){const t=el("div",{class:"speech"},text);return el("div",{class:"hero"},cat(()=>{t.textContent=rnd(CHEERS)}),t)}
+function party(){for(let i=0;i<36;i++){const c=el("div",{class:"confetti","aria-hidden":"true"});c.style.cssText="left:"+Math.random()*100+"vw;background:hsl("+Math.random()*360+" 85% 60%);animation-delay:"+Math.random()*.5+"s";document.body.append(c);setTimeout(()=>c.remove(),2800)}}
+
+function speak(text,slow){try{
+ const code=LANGS[data.lang][2],u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=slow?.65:.95;
+ const score=v=>(/natural|neural|online|premium|enhanced/i.test(v.name)?4:0)+(/google|samantha|siri/i.test(v.name)?2:0)+(v.lang.replace("_","-")===code?1:0);
+ const v=speechSynthesis.getVoices().filter(v=>v.lang.slice(0,2)===code.slice(0,2)).sort((a,b)=>score(b)-score(a))[0];if(v)u.voice=v;
+ speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const sound=t=>el("span",{class:"row"},btn("🔊 Nghe",()=>speak(t),"small"),btn("🐢 Chậm",()=>speak(t,true),"small"));
+function saveBtn(p,m){const l=data.lang;const b=btn("＋ Lưu vào sổ",()=>{if(!data.book.some(x=>x.p===p&&x.l===l)){data.book.unshift({p,m,l});data.book=data.book.slice(0,200);save()}b.textContent="Đã lưu";b.disabled=true},"small");return b}
+
+function leave(){view++;if(ctl)ctl.abort();ctl=new AbortController();stopMic();sink=null;micBtn=null;ses=null;try{speechSynthesis.cancel()}catch(e){}scrollTo(0,0)}
+function stopMic(){try{dict&&dict.stop().catch(()=>{})}catch(e){}}
+function micButton(onText,onErr){
+ if(!dict)return null;
+ const b=btn("🎤",()=>{
+  if(listening){stopMic();return}
+  sink=onText;
+  dict.start({language:data.lang}).catch(e=>{if(e.code==="not_granted"||e.code==="unavailable"){b.hidden=true;onErr&&onErr()}});
+ });
+ b.setAttribute("aria-label","Nói bằng giọng");micBtn=b;return b;
+}
+
+function errText(e){
+ const c=e&&e.code;
+ if(c==="rate_limited")return "Meo đang đông khách hoặc đã hết lượt miễn phí. Bạn chờ một lúc rồi thử lại nhé.";
+ if(c==="unavailable")return "Chưa tìm thấy máy chủ của Meo. Hãy mở trang bằng link đã đưa lên mạng.";
+ if(c==="network")return "Mất kết nối mạng. Bạn kiểm tra rồi thử lại nhé.";
+ return "Meo bị vấp một chút. Bạn thử lại nhé.";
+}
+async function callAI(prompt){
+ let res;
+ try{res=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt}),signal:ctl.signal})}catch(e){throw{code:"network"}}
+ if(!res.ok)throw{code:res.status===429?"rate_limited":res.status===404?"unavailable":"server"};
+ return res.json();
+}
+
+const topBar=(back,right)=>el("div",{class:"row top"},btn("← Quay lại",back,"small"),right||el("span",{class:"pill"},data.xp+" XP"));
+const wrap=(...k)=>app.replaceChildren(el("div",{class:"wrap"},...k));
+
+function home(){
+ leave();
+ if(!data.adult){wrap(hero("Chào bạn! Bản thử nghiệm này chỉ dành cho người từ 18 tuổi trở lên."),el("div",{class:"row center"},btn("Mình đủ 18 tuổi, vào thôi",()=>{data.adult=true;save();home()},"primary")));return}
+ const streak=(data.last===today()||data.last===yesterday())?data.streak:0;
+ const sel=(id,label,obj)=>{const s=el("select",{id,"aria-label":label},...Object.entries(obj).map(([k,v])=>el("option",{value:k},v[0])));s.value=data[id];s.onchange=()=>{data[id]=s.value;save()};return s};
+ const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+ const dp=PLACES[day%PLACES.length],ds=dp.subs[day%dp.subs.length];
+ const own=el("input",{id:"own",maxlength:"200",placeholder:"Ví dụ: kể cho bạn nghe về con mèo của mình","aria-label":"Chủ đề của bạn",style:"flex:1 1 220px"});
+ const tiles=PLACES.map(p=>{const t=el("button",{type:"button",class:"tile",onclick:()=>place(p)},el("span",{class:"ic"},p.icon),el("b",{},p.name),el("span",{},p.subs.length+" tình huống và hơn thế"));t.style.background=p.color;return t});
+ wrap(
+  el("div",{class:"row top"},el("span",{class:"logo"},"Meo"),el("div",{class:"row"},el("span",{class:"pill",title:"Số ngày luyện liên tiếp"},"🔥 "+streak+" ngày"),el("span",{class:"pill",title:"Điểm kinh nghiệm"},data.xp+" XP"),btn("📒 Sổ tay ("+data.book.length+")",book,"small"))),
+  hero(CHEERS[0]),
+  el("div",{class:"row"},sel("lang","Ngôn ngữ muốn học",LANGS),sel("level","Trình độ",LEVELS)),
+  el("div",{class:"row banner"},el("div",{},el("h3",{},"Chuyện hôm nay: "+dp.icon+" "+ds),el("div",{},dp.name)),btn("Chơi luôn",()=>place(dp,ds))),
+  el("button",{type:"button",class:"primary",style:"width:100%",onclick:()=>chat({icon:"🐱",name:"Tám chuyện với Meo",who:"Meo",role:"Meo, a playful and caring cat who is the learner's best friend",sub:"Trò chuyện tự do về bất cứ điều gì",free:true,back:home})},"💬 Tám chuyện tự do với Meo"),
+  el("h2",{},"Dạo phố cùng Meo"),el("div",{class:"grid"},...tiles),
+  el("h2",{},"Chủ đề của riêng bạn"),
+  el("form",{class:"row",onsubmit:e=>{e.preventDefault();const t=own.value.trim();if(!t){own.focus();return}place({id:"own",icon:"✨",name:"Chủ đề của bạn",who:"Alex",role:"whoever fits the learner's topic best",subs:[t],color:"var(--c5)"},t)}},own,el("button",{type:"submit",class:"primary"},"Mở")),
+  el("p",{class:"muted"},"Điểm và sổ tay được lưu trên trình duyệt này. Nội dung do AI (Google Gemini) tạo nên có thể chưa chính xác. Đừng nhập thông tin cá nhân: nội dung trò chuyện có thể được Google dùng để cải thiện sản phẩm."));
+}
+
+function place(p,sub){
+ leave();
+ let chosen=sub||p.subs[0];
+ const list=el("div",{class:"row"});
+ const draw=()=>list.replaceChildren(...[...new Set([...p.subs,chosen])].map(s=>{const b=btn(s,()=>{chosen=s;draw()},"small");b.setAttribute("aria-pressed",s===chosen);return b}),
+  p.id!=="own"?btn("🎲 Meo nghĩ chuyện mới",async e=>{
+   const b=e.currentTarget,v=view;b.disabled=true;b.textContent="Meo đang nghĩ…";
+   try{const r=await callAI(`Invent one fresh, fun, realistic situation for language practice at this place: "${p.name}" (Vietnamese). It must differ from: ${p.subs.join("; ")}; ${chosen}. Random seed ${Math.random()}. Reply with only JSON {"s":"short Vietnamese title, max 9 words"}`);
+    if(v!==view)return;if(str(r.s))chosen=str(r.s);draw()}
+   catch(x){if(v===view){b.disabled=false;b.textContent="Lỗi, bấm thử lại"}}
+  },"small"):null);
+ draw();
+ const mode=(icon,name,desc,color,fn)=>{const t=el("button",{type:"button",class:"tile",onclick:fn},el("span",{class:"ic"},icon),el("b",{},name),el("span",{},desc));t.style.background="var(--c"+color+")";return t};
+ const stage=el("div",{class:"stage"},el("span",{class:"ic"},p.icon),el("div",{},el("h1",{},p.name),el("div",{},"Chọn một chuyện, rồi chọn cách luyện.")));stage.style.background=p.color;
+ const go=kind=>()=>game(p,chosen,kind);
+ wrap(topBar(home),stage,el("h2",{},"Chuyện gì xảy ra?"),list,el("h2",{},"Luyện kiểu nào?"),
+  el("div",{class:"grid"},
+   mode("💬","Nhập vai","Trò chuyện thoải mái với "+p.who,4,()=>chat({...p,sub:chosen,back:()=>place(p,chosen)})),
+   mode("🃏","Thẻ từ","Lật thẻ học từ và câu",5,go("cards")),
+   mode("🧩","Ghép cặp","Nối từ với nghĩa",3,go("match")),
+   mode("🎧","Nghe đoán","Nghe rồi chọn nghĩa",2,go("listen")),
+   mode("🔤","Xếp câu","Ghép mảnh thành câu",1,go("order")),
+   mode("🗣️","Nói theo","Nghe mẫu rồi đọc lại",6,go("say"))));
+}
+
+async function game(p,sub,kind){
+ leave();
+ const v=view,back=()=>place(p,sub),box=el("div");
+ wrap(topBar(back),el("h2",{},sub),box);
+ const key=[data.lang,data.level,p.id,sub].join("|");
+ if(!packs[key]){
+  box.replaceChildren(hero("Meo đang soạn bài, đợi xíu nha…"));
+  try{
+   const r=await callAI(`Make a mini lesson in ${LANGS[data.lang][1]} for a Vietnamese learner. Place: ${p.name}. Situation: ${sub}. Level ${LEVELS[data.level][1]}. Use language real people actually say today in casual speech (contractions, natural expressions), never stiff textbook phrasing. Reply with only JSON {"words":[{"w":"word or short expression","m":"Vietnamese meaning"}],"lines":[{"p":"a natural spoken sentence","m":"Vietnamese meaning","chunks":["p split in order into 3-7 pieces"]}]} with 8 words (all meanings different) and 6 lines.`);
+   const words=arr(r.words).map(x=>({p:str(x&&x.w),m:str(x&&x.m)})).filter(x=>x.p&&x.m);
+   const lines=arr(r.lines).map(x=>({p:str(x&&x.p),m:str(x&&x.m),chunks:arr(x&&x.chunks).map(str).filter(Boolean)})).filter(x=>x.p&&x.m);
+   if(words.length<4||lines.length<4)throw{code:"invalid_json"};
+   packs[key]={words,lines};
+  }catch(e){if(v===view)box.replaceChildren(el("div",{class:"err"},errText(e)+" ",btn("Thử lại",()=>game(p,sub,kind),"small")));return}
+  if(v!==view)return;
+ }
+ ({cards,match,listen,order,say})[kind](box,packs[key],()=>game(p,sub,kind),back);
+}
+function done(box,msg,again,back){gain(5);party();box.replaceChildren(hero(msg+" Thưởng thêm 5 XP."),el("div",{class:"row center"},btn("Chơi lại",again,"primary"),btn("Đổi cách luyện",back)))}
+
+function cards(box,pack,again,back){
+ const all=[...pack.words,...pack.lines];let i=0,flip=false;
+ const draw=()=>{const x=all[i];box.replaceChildren(el("p",{class:"muted"},"Thẻ "+(i+1)+"/"+all.length+". Chạm vào thẻ để lật."),btn(flip?x.m:x.p,()=>{flip=!flip;draw()},"flash"),
+  el("div",{class:"row center",style:"margin-top:14px"},sound(x.p),saveBtn(x.p,x.m),btn(i+1<all.length?"Thẻ tiếp":"Xong",()=>{flip=false;if(++i<all.length)draw();else done(box,"Lật hết thẻ rồi, giỏi ghê!",again,back)},"primary")))};
+ draw();
+}
+function match(box,pack,again,back){
+ const set=shuffle(pack.words).slice(0,6);let pick=null,left=set.length;
+ const info=el("p",{class:"muted","aria-live":"polite"},"Chạm một từ, rồi chạm nghĩa của nó.");
+ const a=el("div"),b=el("div");
+ shuffle(set).forEach(x=>{const n=btn(x.p,()=>{if(pick)pick.n.setAttribute("aria-pressed","false");pick={x,n};n.setAttribute("aria-pressed","true");speak(x.p)});a.append(n)});
+ shuffle(set).forEach(x=>{const n=btn(x.m,()=>{
+  if(!pick){info.textContent="Chọn từ ở cột trái trước nha.";return}
+  if(pick.x.m===x.m){[n,pick.n].forEach(k=>{k.removeAttribute("aria-pressed");k.className="right";k.disabled=true});pick=null;gain(2);info.textContent="Đúng rồi! +2 XP";if(!--left)done(box,"Ghép đúng hết luôn!",again,back)}
+  else{n.className="wrong";setTimeout(()=>n.className="",400);info.textContent="Chưa đúng, thử cái khác xem."}
+ });b.append(n)});
+ box.replaceChildren(info,el("div",{class:"two"},a,b));
+}
+function listen(box,pack,again,back){
+ const qs=shuffle(pack.lines);let i=0,score=0;
+ const draw=()=>{
+  const q=qs[i],opts=shuffle([q,...shuffle(pack.lines.filter(x=>x.m!==q.m)).slice(0,2)]),after=el("div");
+  const buttons=opts.map(o=>btn(o.m,()=>{
+   buttons.forEach((n,k)=>{n.disabled=true;if(opts[k]===q)n.className="right"});
+   if(o===q){score++;gain(2)}
+   after.replaceChildren(el("p",{},el("b",{},o===q?"Chuẩn luôn! ":"Gần đúng rồi. Câu vừa nghe: "),el("span",{lang:data.lang},q.p)),el("div",{class:"row"},saveBtn(q.p,q.m),btn("Tiếp",()=>{if(++i<qs.length){draw();speak(qs[i].p)}else done(box,"Bạn nghe đúng "+score+"/"+qs.length+" câu.",again,back)},"primary")));
+  }));
+  box.replaceChildren(el("p",{class:"muted"},"Câu "+(i+1)+"/"+qs.length+". Bấm nghe rồi chọn nghĩa."),el("div",{class:"row center"},sound(q.p),btn("Không nghe được",e=>{e.currentTarget.textContent=q.p},"small")),el("div",{class:"pick",style:"margin:12px 0"},...buttons),after);
+ };
+ draw();
+}
+function order(box,pack,again,back){
+ const qs=shuffle(pack.lines).slice(0,5);let i=0;
+ const flat=s=>s.replace(/\s+/g,"");
+ const draw=()=>{
+  const q=qs[i];let parts=q.chunks;
+  if(parts.length<2||flat(parts.join(""))!==flat(q.p))parts=q.p.includes(" ")?q.p.split(/\s+/):[...q.p];
+  let chosen=[];const pool=shuffle(parts.map((t,k)=>({t,k})));
+  const ans=el("div",{class:"answer row"}),src=el("div",{class:"row"}),info=el("div",{"aria-live":"polite"});
+  const render=()=>{
+   ans.replaceChildren(...chosen.map(c=>btn(c.t,()=>{chosen=chosen.filter(x=>x!==c);info.replaceChildren();render()},"small")));
+   src.replaceChildren(...pool.filter(c=>!chosen.includes(c)).map(c=>btn(c.t,()=>{chosen.push(c);render()})));
+   if(chosen.length===pool.length){
+    if(flat(chosen.map(c=>c.t).join(""))===flat(parts.join(""))){gain(3);ans.querySelectorAll("button").forEach(b=>{b.disabled=true});info.replaceChildren(el("p",{},"Đúng rồi! +3 XP"),el("div",{class:"row"},sound(q.p),saveBtn(q.p,q.m),btn("Tiếp",()=>{if(++i<qs.length)draw();else done(box,"Xếp xong hết câu rồi!",again,back)},"primary")))}
+    else info.replaceChildren(el("p",{},"Chưa khớp. Chạm vào mảnh ở ô trên để gỡ ra."))
+   }
+  };
+  box.replaceChildren(el("p",{class:"muted"},"Câu "+(i+1)+"/"+qs.length+". Ghép thành câu có nghĩa:"),el("h3",{},q.m),ans,src,info);render();
+ };
+ draw();
+}
+function overlap(a,b){
+ const n=s=>[...s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"")];a=n(a);b=n(b);
+ let row=new Array(b.length+1).fill(0);
+ for(const x of a){let prev=0;for(let j=1;j<=b.length;j++){const t=row[j];row[j]=x===b[j-1]?prev+1:Math.max(row[j],row[j-1]);prev=t}}
+ return row[b.length]/Math.max(a.length,b.length,1);
+}
+function say(box,pack,again,back){
+ let i=0;
+ const draw=()=>{
+  stopMic();
+  const q=pack.lines[i],heard=el("p",{"aria-live":"polite"});let text="",paid=false;
+  const mic=micButton(t=>{text+=t;const s=overlap(q.p,text);heard.textContent="Meo nghe được: “"+text.trim()+"”. "+(s>.8?"Rõ lắm luôn!":s>.5?"Khá rồi, thử lại cho tròn câu nhé.":"Nghe chậm một lần rồi đọc lại nha.");if(s>.8&&!paid){paid=true;gain(3)}},()=>{heard.textContent="Chưa dùng được micro. Bạn cứ đọc to theo mẫu nhé."});
+  if(mic){mic.textContent="🎤 Đọc lại";mic.dataset.label="🎤 Đọc lại";mic.onclick=(f=>e=>{if(!listening){text="";heard.textContent="Meo đang nghe…"}f(e)})(mic.onclick)}
+  box.replaceChildren(el("p",{class:"muted"},"Câu "+(i+1)+"/"+pack.lines.length+(mic?". Nghe mẫu rồi bấm micro đọc lại.":". Nghe mẫu rồi đọc to theo. Trình duyệt này chưa hỗ trợ micro.")),
+   el("div",{class:"card"},el("h2",{style:"margin:0",lang:data.lang},q.p),el("div",{class:"muted"},q.m)),
+   el("div",{class:"row center",style:"margin-top:12px"},sound(q.p),mic,saveBtn(q.p,q.m),btn(i+1<pack.lines.length?"Câu tiếp":"Xong",()=>{if(++i<pack.lines.length)draw();else{stopMic();done(box,"Đọc xong cả bài rồi!",again,back)}},"primary")),heard);
+ };
+ draw();
+}
+
+let ui={};
+function chat(s){
+ leave();
+ ses={s,goals:[],turns:[],sugs:[],said:0,busy:false,mood:rnd(["bubbly and chatty","chill and funny","warm and patient","curious and a bit teasing"])};
+ ui={log:el("div",{class:"log","aria-live":"polite"}),goals:el("ul"),count:el("span"),sugs:el("div",{class:"sugs"}),err:el("div"),
+  input:el("input",{id:"msg",autocomplete:"off",maxlength:"500",placeholder:"Gõ gì cũng được, cả tiếng Việt","aria-label":"Câu của bạn"})};
+ ui.send=el("button",{type:"submit",class:"primary"},"Gửi");
+ ui.hint=btn("💡 Gợi ý",()=>{ui.sugs.hidden=!ui.sugs.hidden},"small");
+ ui.twist=btn("🎲 Có biến!",()=>ask("twist"),"small");
+ ui.sugs.hidden=true;
+ const mic=micButton(t=>{ui.input.value=(ui.input.value+t).trimStart()},()=>ui.err.replaceChildren(el("div",{class:"err"},"Chưa dùng được micro. Bạn gõ chữ nhé.")));
+ ui.mission=el("details",{class:"card mission"},el("summary",{},"Thử thách nhỏ (không bắt buộc) ",ui.count),ui.goals);
+ ui.mission.hidden=true;
+ app.replaceChildren(el("div",{class:"chat"},
+  el("div",{class:"row top"},btn("← Quay lại",s.back,"small"),el("h3",{},s.icon+" "+s.who),btn("Tổng kết",finish,"small")),
+  el("div",{class:"note"},s.sub),ui.mission,ui.log,ui.err,ui.sugs,
+  el("div",{class:"row"},ui.hint,ui.twist),
+  el("form",{class:"composer",onsubmit:e=>{e.preventDefault();send()}},mic,ui.input,ui.send)));
+ ask("start");
+}
+function goals(){const g=ses.goals;ui.mission.hidden=!g.length;ui.goals.replaceChildren(...g.map(x=>el("li",{class:x.done?"done":""},(x.done?"✓ ":"○ ")+x.t)));ui.count.textContent="("+g.filter(x=>x.done).length+"/"+g.length+")"}
+function lock(){ui.send.disabled=ses.busy;ui.twist.disabled=ses.busy||!ses.turns.length;ui.hint.disabled=ses.busy||!ses.sugs.length}
+function add(n){ui.log.append(n);ui.log.scrollTop=ui.log.scrollHeight;return n}
+
+function prompt(kind,text){
+ const s=ses.s,history=ses.turns.slice(-20).map(t=>(t.me?"Learner: ":s.who+": ")+t.text).join("\n")||"(nothing yet)";
+ const task={start:"Start the scene the way a real person would, with a fresh opening line (avoid 'Hello, how can I help you?')."+(s.free?" Say hi like a close friend and ask about their day.":""),
+  twist:"Something unexpected and fun happens. Bring it in naturally, in character.",
+  say:"Learner says: "+JSON.stringify(text)}[kind];
+ return `You are ${s.who}, ${s.role}, in a language practice app for Vietnamese learners. Your vibe: ${ses.mood}.
+Situation (in Vietnamese): ${s.sub}.
+Speak ${LANGS[data.lang][1]} at level ${LEVELS[data.level][1]}.
+
+How to talk: like a real, friendly person in a spoken chat, not a textbook or customer-service bot. Use contractions, casual reactions ("Oh nice!", "Hmm, let me see...") and everyday expressions in the target language. First react to what they actually said (feelings, details, jokes), then move things along. 1-3 short sentences. Don't end every turn with a question the same way, don't repeat earlier phrasings. Follow the learner wherever they take the conversation; there is no script. Keep it suitable for all ages and gently steer away from anything inappropriate.
+
+Conversation so far:
+${history}
+
+${task}
+Optional mini challenges (Vietnamese) and status: ${JSON.stringify(ses.goals)}
+
+Reply with only this JSON:
+{"reply":"what you say, in the target language","roman":"romanization for Japanese, Korean or Chinese, else empty","vi":"natural, friendly Vietnamese translation",
+"feedback":null or {"good":true|false,"better":"how a native speaker would casually say the learner's sentence","note":"short warm tip in everyday Vietnamese, like a friend"},
+"help":null or {"phrase":"how to say it","note":"short Vietnamese tip"},
+"done":[indexes, starting at 0, of challenges the learner has now achieved],
+"new_goals":[${kind==="start"&&!s.free?"3 short Vietnamese mini challenges fitting this situation":"usually empty; add 1 short Vietnamese challenge only if all are done or the story took a new turn"}],
+"suggestions":[{"text":"something the learner could say next","vi":"Vietnamese meaning"}, 3 items with different attitudes]}
+Rules: "feedback" only when the learner wrote in the target language; ignore capitals and punctuation; "good" true if it already sounds natural. If they write Vietnamese asking how to say something, or clearly are stuck, fill "help" and invite them to try it; if they just chat in Vietnamese, answer in the target language and also fill "help" with their sentence.`;
+}
+
+async function ask(kind,text,node){
+ const me=ses;if(!me||me.busy)return;
+ const v=view;me.busy=true;lock();ui.err.replaceChildren();
+ const wait=add(el("div",{class:"note"},"🐾 "+me.s.who+" đang gõ…"));
+ try{
+  const r=await callAI(prompt(kind,text));
+  if(v!==view)return;
+  const reply=str(r&&r.reply);if(!reply)throw{code:"invalid_json"};
+  wait.remove();
+  if(kind==="say"){
+   me.turns.push({me:true,text});me.said++;
+   const f=r.feedback,h=r.help;let xp=2;
+   if(h&&str(h.phrase)){const p=str(h.phrase);add(el("div",{class:"fb"},el("b",{},"Nói vầy nè: "),el("span",{lang:data.lang},p),el("div",{},str(h.note)),el("div",{class:"row"},sound(p),saveBtn(p,text))))}
+   else if(f&&str(f.better)){
+    const p=str(f.better);
+    if(f.good===true){add(el("div",{class:"fb"},"👏 "+(str(f.note)||"Nghe tự nhiên lắm!")));xp=10}
+    else{add(el("div",{class:"fb fix"},el("b",{},"Người bản xứ hay nói: "),el("span",{lang:data.lang},p),el("div",{},str(f.note)),el("div",{class:"row"},sound(p),saveBtn(p,str(f.note)))));xp=5}
+   }
+   gain(xp);
+  }
+  const before=me.goals.filter(x=>x.done).length;
+  arr(r.done).forEach(i=>{if(kind==="say"&&me.goals[i])me.goals[i].done=true});
+  arr(r.new_goals).map(str).filter(Boolean).slice(0,3).forEach(t=>{if(!me.s.free&&me.goals.length<12&&!me.goals.some(x=>x.t===t))me.goals.push({t,done:false})});
+  const now=me.goals.filter(x=>x.done).length;
+  if(now>before){gain((now-before)*10);party();add(el("div",{class:"note"},"🎉 Xong một thử thách! +10 XP"))}
+  if(kind==="twist")add(el("div",{class:"note"},"🎲 Có biến rồi!"));
+  me.turns.push({me:false,text:reply});
+  const vi=el("div",{class:"muted"},str(r.vi));vi.hidden=true;
+  add(el("div",{class:"msg ai"},el("div",{lang:data.lang},reply),str(r.roman)?el("div",{class:"muted"},str(r.roman)):null,vi,el("div",{class:"row"},sound(reply),btn("Dịch",()=>{vi.hidden=!vi.hidden},"small"))));
+  me.sugs=arr(r.suggestions).filter(x=>x&&str(x.text)).slice(0,3);
+  ui.sugs.replaceChildren(...me.sugs.map(x=>btn(str(x.text)+"  ·  "+str(x.vi),()=>{ui.input.value=str(x.text);ui.sugs.hidden=true;ui.input.focus()})));
+  ui.sugs.hidden=true;goals();
+ }catch(e){
+  if(v!==view)return;
+  wait.remove();if(node){node.remove();ui.input.value=text}
+  ui.err.replaceChildren(el("div",{class:"err"},errText(e)+" ",btn("Thử lại",()=>{ui.err.replaceChildren();node?send():ask(kind)},"small")));
+ }finally{if(v===view){me.busy=false;lock()}}
+}
+function send(){
+ const t=ui.input.value.trim();if(!t||!ses||ses.busy)return;
+ stopMic();ui.input.value="";
+ ask("say",t,add(el("div",{class:"msg me"},el("div",{},t))));
+}
+
+function finish(){
+ const me=ses;if(!me)return;
+ if(!me.said){me.s.back();return}
+ const s=me.s,turns=me.turns,n=me.goals.filter(x=>x.done).length;
+ leave();party();
+ const v=view,review=el("div",{class:"card"});
+ wrap(topBar(s.back),hero("Bạn đã nói "+me.said+" lượt"+(n?" và xong "+n+" thử thách":"")+". Meo tự hào ghê!"),review,
+  el("div",{class:"row center",style:"margin-top:14px"},btn("Nói tiếp chuyện mới",()=>chat(s),"primary"),btn("Về trang chủ",home),btn("Mở sổ tay",book)));
+ const run=async()=>{
+  review.replaceChildren("Meo đang viết nhận xét…");
+  try{
+   const r=await callAI(`A Vietnamese learner of ${LANGS[data.lang][1]} just had this chat:\n${turns.slice(-30).map(t=>(t.me?"Learner: ":"Partner: ")+t.text).join("\n")}\nJudge only the Learner's lines, honestly and warmly, in casual friendly Vietnamese. Reply with only JSON {"praise":"one specific strength","improve":"one thing to practise next","phrases":[{"p":"natural spoken phrase useful here, in the target language","m":"Vietnamese meaning"}, 3 items]}`);
+   if(v!==view)return;
+   review.replaceChildren(el("p",{},el("b",{},"Bạn làm tốt: "),str(r.praise)),el("p",{},el("b",{},"Lần tới thử: "),str(r.improve)),el("h3",{},"Câu nên bỏ túi"),
+    ...arr(r.phrases).filter(x=>x&&str(x.p)).slice(0,3).map(x=>el("p",{},el("span",{lang:data.lang},str(x.p)),el("br"),el("span",{class:"muted"},str(x.m)),el("span",{class:"row"},sound(str(x.p)),saveBtn(str(x.p),str(x.m))))));
+  }catch(e){if(v===view)review.replaceChildren(errText(e)+" ",btn("Thử lại",run,"small"))}
+ };
+ run();
+}
+
+function book(){
+ leave();
+ const items=data.book.filter(x=>x.l===data.lang);let i=0,flip=false;const box=el("div");
+ const draw=()=>{
+  if(!items.length){box.replaceChildren(hero("Sổ còn trống. Khi luyện, bấm “Lưu vào sổ” ở câu bạn thích nhé."));return}
+  const x=items[i];
+  box.replaceChildren(el("p",{class:"muted"},"Thẻ "+(i+1)+"/"+items.length+". Nhìn nghĩa, tự nói ra, rồi chạm để lật."),btn(flip?x.p:x.m,()=>{flip=!flip;draw()},"flash"),
+   el("div",{class:"row center",style:"margin-top:14px"},sound(x.p),btn("Thẻ tiếp",()=>{i=(i+1)%items.length;flip=false;draw()},"primary"),btn("Thuộc rồi, bỏ thẻ",()=>{data.book.splice(data.book.indexOf(x),1);items.splice(i,1);i=i%(items.length||1);flip=false;save();draw()},"small")));
+ };
+ draw();
+ wrap(topBar(home),el("h2",{},"Sổ tay "+LANGS[data.lang][0].replace("T","t")),box);
+}
+
+(()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+ let rec=null;
+ const state=on=>{listening=on;if(micBtn){micBtn.textContent=on?"⏹ Dừng":micBtn.dataset.label||"🎤";micBtn.classList.toggle("primary",on)}};
+ dict={
+  start({language}){
+   const r=rec=new SR();r.lang=LANGS[language][2];r.continuous=false;r.interimResults=false;
+   return new Promise((ok,no)=>{
+    r.onstart=()=>{state(true);ok()};
+    r.onresult=e=>{if(r===rec&&sink)sink(Array.from(e.results).map(x=>x[0].transcript).join(" ")+" ")};
+    r.onerror=e=>no({code:/not-allowed|service|language/.test(e.error)?"not_granted":"other"});
+    r.onend=()=>{if(r===rec)state(false)};
+    try{r.start()}catch(e){no({code:"other"})}
+   });
+  },
+  stop(){if(rec)rec.stop();return Promise.resolve()}
+ };
+})();
+home();
+</script>
+</body>
+</html>
